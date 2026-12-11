@@ -1,1 +1,318 @@
-/* Day 1 - 기능이 다 동작한 뒤에 꾸미기 */
+
+/* 기본 설정 */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 20px;
+    background-color: #eeeeee;
+    font-family: Arial, sans-serif;
+    color: #222;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+/* 전체 컨테이너 */
+.main-container {
+    max-width: 1400px;
+    min-height: 90vh;
+    margin: 0 auto;
+    padding: 25px 35px;
+    background-color: #ffffff;
+}
+
+/* 상단 영역 */
+.top-section {
+    display: grid;
+    grid-template-columns: 3fr 1fr;
+    gap: 25px;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+/* 검색창 */
+.search-area {
+    display: flex;
+    height: 48px;
+    border: 1px solid #333;
+}
+
+.search-area input {
+    flex: 1;
+    border: none;
+    padding: 10px;
+    font-size: 16px;
+    outline: none;
+}
+
+.search-area button {
+    width: 70px;
+    border: none;
+    background-color: #eeeeee;
+    cursor: pointer;
+}
+
+/* 로고 */
+.logo-area {
+    display: flex;
+    justify-content: center;
+}
+
+.logo {
+    font-size: 32px;
+    font-weight: bold;
+    color: #00bd87;
+}
+
+/* 본문 레이아웃 */
+.content-layout {
+    display: grid;
+    grid-template-columns: 3fr 1fr;
+    gap: 25px;
+}
+
+/* 왼쪽 영역 */
+.left-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* 종류별 탭 */
+.category-tabs {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    min-height: 50px;
+    padding: 10px 20px;
+    border: 1px solid #333;
+}
+
+.category-tabs a {
+    font-size: 17px;
+}
+
+.category-tabs a.active {
+    color: #00bd87;
+    font-weight: bold;
+}
+
+/* 게시글 영역 */
+.post-section {
+    min-height: 550px;
+    padding: 20px;
+    border: 1px solid #333;
+}
+
+/* 게시글 제목 */
+.section-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.section-title h2 {
+    margin: 0;
+}
+
+/* 글쓰기 버튼 */
+.write-button {
+    padding: 9px 15px;
+    background-color: #00bd87;
+    color: white;
+    border-radius: 5px;
+}
+
+/* 게시글 목록 헤더 */
+.post-list-header {
+    display: grid;
+    grid-template-columns: 4fr 1fr 1fr 1fr;
+    padding: 15px 10px;
+    border-bottom: 2px solid #333;
+    font-weight: bold;
+    text-align: center;
+}
+
+/* 게시글 목록 */
+.post-item {
+    display: grid;
+    grid-template-columns: 4fr 1fr 1fr 1fr;
+    align-items: center;
+    padding: 15px 10px;
+    border-bottom: 1px solid #ddd;
+    text-align: center;
+}
+
+.post-item a {
+    text-align: left;
+}
+
+.empty-message {
+    padding: 30px;
+    text-align: center;
+    color: #888;
+}
+
+/* 오른쪽 인기 게시글 */
+.right-section {
+    min-height: 600px;
+    padding: 20px;
+    border: 1px solid #333;
+}
+
+.right-section h2 {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+/* 모바일 대응 */
+@media (max-width: 768px) {
+    body {
+        padding: 10px;
+    }
+
+    .main-container {
+        padding: 15px;
+    }
+
+    .top-section {
+        grid-template-columns: 1fr;
+    }
+
+    .content-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .category-tabs {
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+    .post-list-header,
+    .post-item {
+        grid-template-columns: 2fr 1fr;
+    }
+
+    .right-section {
+        min-height: 250px;
+    }
+}
+
+/* 게시글 상세 */
+.detail-content {
+    padding: 20px 10px;
+}
+
+.detail-content h2 {
+    font-size: 25px;
+    margin-bottom: 15px;
+}
+
+.detail-info {
+    display: flex;
+    gap: 20px;
+    color: #777;
+    font-size: 14px;
+}
+
+.detail-tags {
+    margin: 15px 0;
+    color: #00bd87;
+}
+
+.post-body {
+    min-height: 180px;
+    padding: 20px 5px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+}
+
+.ai-summary-area {
+    text-align: right;
+    margin: 20px 0;
+}
+
+.ai-summary-area button,
+.comment-form button,
+.form-buttons button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    background-color: #00bd87;
+    color: white;
+    cursor: pointer;
+}
+
+/* 댓글 */
+.comment-section {
+    border-top: 1px solid #ddd;
+    padding: 20px 10px;
+}
+
+.comment-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.comment-form input,
+.comment-form textarea,
+.form-group input,
+.form-group textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 15px;
+}
+
+.comment-form textarea {
+    min-height: 80px;
+    resize: vertical;
+}
+
+/* 게시글 작성 */
+.write-form {
+    padding: 20px 10px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 25px;
+}
+
+.form-group label {
+    font-weight: bold;
+}
+
+.form-group textarea {
+    resize: vertical;
+}
+
+.form-group small {
+    color: #888;
+}
+
+.form-buttons {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    margin-top: 30px;
+}
+
+.cancel-button {
+    padding: 10px 20px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+

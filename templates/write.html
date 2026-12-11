@@ -1,4 +1,121 @@
-<!-- Day 1 - 게시글 작성 화면 -->
-<!-- TODO 1. HTML 기본 뼈대 작성, CSS와 write.js 연결 -->
-<!-- TODO 2. 작성자, 제목, 본문, 태그(쉼표 구분) 입력칸 -->
-<!-- TODO 3. 저장 버튼 -->
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>게시글 작성 - Jungle</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="{{ url_for('static', filename='js/write.js') }}" defer></script>
+</head>
+<body>
+
+    <main class="main-container">
+
+        <!-- 상단 -->
+        <header class="top-section">
+            <div class="search-area">
+                <input type="text" id="search-input" placeholder="게시글 검색">
+                <button type="button" id="search-btn">검색</button>
+            </div>
+
+            <div class="logo-area">
+                <a href="/" class="logo">◉ Jungle</a>
+            </div>
+        </header>
+
+        <!-- 본문 -->
+        <div class="content-layout">
+
+            <section class="left-section">
+
+                <!-- 게시판 탭 -->
+                <nav class="category-tabs">
+                    <a href="/">전체</a>
+                    <a href="#">공지사항</a>
+                    <a href="#">업무</a>
+                    <a href="#">자유게시판</a>
+                </nav>
+
+                <!-- 글 작성 -->
+                <section class="post-section">
+
+                    <div class="section-title">
+                        <h2>게시글 작성</h2>
+                        <a href="/" class="write-button">목록으로</a>
+                    </div>
+
+                    <div class="write-form">
+
+                        <!-- 작성자 -->
+                        <div class="form-group">
+                            <label for="author">작성자</label>
+                            <input
+                                type="text"
+                                id="author"
+                                placeholder="작성자 이름을 입력하세요."
+                            >
+                        </div>
+
+                        <!-- 제목 -->
+                        <div class="form-group">
+                            <label for="title">제목</label>
+                            <input
+                                type="text"
+                                id="title"
+                                placeholder="게시글 제목을 입력하세요."
+                            >
+                        </div>
+
+                        <!-- 본문 -->
+                        <div class="form-group">
+                            <label for="body">본문</label>
+                            <textarea
+                                id="body"
+                                rows="12"
+                                placeholder="게시글 내용을 입력하세요."
+                            ></textarea>
+                        </div>
+
+                        <!-- 태그 -->
+                        <div class="form-group">
+                            <label for="tags">태그</label>
+                            <input
+                                type="text"
+                                id="tags"
+                                placeholder="공지, 업무, 자유"
+                            >
+                            <small>태그는 쉼표(,)로 구분해 주세요.</small>
+                        </div>
+
+                        <!-- 버튼 -->
+                        <div class="form-buttons">
+                            <a href="/" class="cancel-button">취소</a>
+
+                            <button type="button" id="save-btn">
+                                게시글 저장
+                            </button>
+                        </div>
+
+                    </div>
+
+                </section>
+
+            </section>
+
+            <!-- 인기 게시글 -->
+            <aside class="right-section">
+                <h2>인기 게시글</h2>
+
+                <div id="popular-post-container">
+                    <!-- 인기 게시글 -->
+                </div>
+            </aside>
+
+        </div>
+
+    </main>
+
+</body>
+</html>

@@ -1,4 +1,104 @@
-<!-- Day 1 - 게시글 목록 화면 -->
-<!-- TODO 1. HTML 기본 뼈대 작성, CSS와 list.js 연결 -->
-<!-- TODO 2. 제목, "글쓰기" 링크 -->
-<!-- TODO 3. 게시글이 들어갈 빈 자리 (제목, 작성자, 태그, 작성일) -->
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Jungle 사내 게시판</title>
+
+    <!-- CSS 연결 -->
+    <link rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- JavaScript 연결 -->
+    <script src="{{ url_for('static', filename='js/list.js') }}" defer></script>
+</head>
+<body>
+
+    <main class="main-container">
+
+        <!-- 상단 영역 -->
+        <header class="top-section">
+
+            <!-- 검색창 -->
+            <div class="search-area">
+                <input
+                    type="text"
+                    id="search-input"
+                    placeholder="게시글 검색"
+                >
+                <button type="button" id="search-btn">검색</button>
+            </div>
+
+            <!-- 로고 -->
+            <div class="logo-area">
+                <a href="/" class="logo">
+                    <span>◉</span> Jungle
+                </a>
+            </div>
+
+        </header>
+
+
+        <!-- 게시판 본문 영역 -->
+        <div class="content-layout">
+
+            <!-- 왼쪽 영역 -->
+            <section class="left-section">
+
+                <!-- 종류별 탭 -->
+                <nav class="category-tabs">
+                    <a href="/" class="active">전체</a>
+                    <a href="#">공지사항</a>
+                    <a href="#">업무</a>
+                    <a href="#">자유게시판</a>
+                </nav>
+
+                <!-- 게시글 목록 -->
+                <section class="post-section">
+
+                    <div class="section-title">
+                        <h2>게시글 목록</h2>
+
+                        <a href="/write" class="write-button">
+                            + 글쓰기
+                        </a>
+                    </div>
+
+                    <!-- 게시글 목록 헤더 -->
+                    <div class="post-list-header">
+                        <span>제목</span>
+                        <span>작성자</span>
+                        <span>태그</span>
+                        <span>작성일</span>
+                    </div>
+
+                    <!-- JavaScript로 게시글 출력 -->
+                    <div id="post-container">
+                        <p class="empty-message">
+                            게시글을 불러오는 중입니다.
+                        </p>
+                    </div>
+
+                </section>
+
+            </section>
+
+
+            <!-- 오른쪽 영역 -->
+            <aside class="right-section">
+
+                <h2>인기 게시글</h2>
+
+                <div id="popular-post-container">
+                    <!-- 인기 게시글 표시 영역 -->
+                </div>
+
+            </aside>
+
+        </div>
+
+    </main>
+
+</body>
+</html>

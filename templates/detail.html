@@ -1,5 +1,123 @@
-<!-- Day 1 - 게시글 상세 화면 -->
-<!-- TODO 1. HTML 기본 뼈대 작성, CSS와 detail.js 연결 -->
-<!-- TODO 2. 제목, 본문이 들어갈 자리 -->
-<!-- TODO 3. 댓글 목록 자리와 댓글 입력칸, 저장 버튼 -->
-<!-- TODO 4. "AI 요약" 버튼 (지금은 모양만, 기능은 Day 5) -->
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>게시글 상세 - Jungle</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="{{ url_for('static', filename='js/detail.js') }}" defer></script>
+</head>
+<body>
+
+    <main class="main-container">
+
+        <!-- 상단 -->
+        <header class="top-section">
+            <div class="search-area">
+                <input type="text" id="search-input" placeholder="게시글 검색">
+                <button type="button" id="search-btn">검색</button>
+            </div>
+
+            <div class="logo-area">
+                <a href="/" class="logo">◉ Jungle</a>
+            </div>
+        </header>
+
+        <!-- 본문 -->
+        <div class="content-layout">
+
+            <section class="left-section">
+
+                <!-- 게시판 탭 -->
+                <nav class="category-tabs">
+                    <a href="/">전체</a>
+                    <a href="#">공지사항</a>
+                    <a href="#">업무</a>
+                    <a href="#">자유게시판</a>
+                </nav>
+
+                <!-- 게시글 상세 -->
+                <section class="post-section">
+
+                    <div class="section-title">
+                        <h2>게시글 상세</h2>
+                        <a href="/" class="write-button">목록으로</a>
+                    </div>
+
+                    <article class="detail-content">
+
+                        <h2 id="post-title">게시글 제목</h2>
+
+                        <div class="detail-info">
+                            <span id="post-author">작성자</span>
+                            <span id="post-date">작성일</span>
+                        </div>
+
+                        <div id="post-tags" class="detail-tags">
+                            <!-- 태그 -->
+                        </div>
+
+                        <hr>
+
+                        <div id="post-body" class="post-body">
+                            게시글 본문이 표시됩니다.
+                        </div>
+
+                        <div class="ai-summary-area">
+                            <button type="button" id="ai-summary-btn">
+                                AI 요약
+                            </button>
+                        </div>
+
+                    </article>
+
+                    <!-- 댓글 -->
+                    <section class="comment-section">
+
+                        <h3>댓글</h3>
+
+                        <div id="comment-list">
+                            <!-- 댓글 목록 -->
+                        </div>
+
+                        <div class="comment-form">
+
+                            <input
+                                type="text"
+                                id="comment-author"
+                                placeholder="작성자"
+                            >
+
+                            <textarea
+                                id="comment-body"
+                                placeholder="댓글을 입력하세요."
+                            ></textarea>
+
+                            <button type="button" id="comment-submit">
+                                댓글 저장
+                            </button>
+
+                        </div>
+
+                    </section>
+
+                </section>
+            </section>
+
+            <!-- 인기 게시글 -->
+            <aside class="right-section">
+                <h2>인기 게시글</h2>
+
+                <div id="popular-post-container">
+                    <!-- 인기 게시글 -->
+                </div>
+            </aside>
+
+        </div>
+
+    </main>
+
+</body>
+</html>
