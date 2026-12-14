@@ -3,6 +3,7 @@
 # TODO 1. 필요한 도구 가져오기 (Flask, 그리고 db.py에서 만든 것)
 from flask import Flask,jsonify,request,render_template
 from db import posts
+from rag import ask
 from bson.objectid import ObjectId
 from datetime import datetime
 
@@ -118,6 +119,28 @@ def post_api_posts_id_comments(id):
 
     posts.update_one ({ "_id": ObjectId(id)}, {"$push": {"comments": comment}} )
     return jsonify({"result": "success"})
+
+# Day 3 - AI 도우미 화면
+@app.route("/ask")
+def ask_page():
+    return render_template("ask.html")
+
+# Day 3 - POST /api/rag/ask  (게시글을 근거로 답하기)
+#   받는 것: question
+#   돌려주는 것: answer, enough(근거가 충분했는지), sources(참고 게시글 id와 제목)
+@app.route("/api/rag/ask", methods=["POST"])
+def post_api_rag_ask():
+    data = request.get_json(silent=True) or {}
+    question = str(data.get("question", "")).strip()
+
+    if not question or len(question) > 500:
+        return jsonify({"error": "질문을 1~500자로 입력해 주세요."}), 400
+
+    try:
+        return jsonify(ask(question))
+    except Exception:
+        app.logger.exception("RAG 실패")   # 자세한 이유는 서버 터미널에만 남기기
+        return jsonify({"error": "AI 답변을 만들지 못했어요. 잠시 후 다시 시도해 주세요."}), 502
 
 # TODO 8. 서버 실행하기
 if __name__ == "__main__" :

@@ -13,16 +13,19 @@ fetch("/api/posts")
         posts.forEach(post => {
             const postElement = document.createElement("div");
             postElement.className = "post-item";
-            postElement.innerHTML = `
-                <span>
-                    <a href="/posts/<id>">
-                        ${post.title}
-                    </a>
-                </span>
-                <span>${post.author}</span>
-                <span>${post.tags.join(", ")}</span>
-                <span>${post.created_at}</span>
-            `;
+            // textContent는 <id> 같은 글자도 태그가 아니라 글자 그대로 보여준다
+            const titleCell = document.createElement("span");
+            const link = document.createElement("a");
+            link.href = `/posts/${post._id}`;
+            link.textContent = post.title;
+            titleCell.appendChild(link);
+            postElement.appendChild(titleCell);
+
+            [post.author, post.tags.join(", "), post.created_at].forEach(value => {
+                const cell = document.createElement("span");
+                cell.textContent = value;
+                postElement.appendChild(cell);
+            });
             postContainer.appendChild(postElement);
         });
     })

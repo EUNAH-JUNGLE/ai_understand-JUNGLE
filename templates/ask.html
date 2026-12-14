@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 도우미 - Jungle</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="{{ url_for('static', filename='js/ask.js') }}" defer></script>
+</head>
+<body>
+
+    <main class="main-container">
+
+        <header class="top-section">
+            <div class="logo-area">
+                <a href="/" class="logo">◉ Jungle</a>
+            </div>
+        </header>
+
+        <section class="post-section">
+
+            <div class="section-title">
+                <h2>AI 도우미</h2>
+                <a href="/" class="write-button">목록으로</a>
+            </div>
+
+            <!-- 질문 입력: form이라서 Enter로도 보낼 수 있다 -->
+            <form id="ask-form" class="search-area">
+                <input type="text" id="question" maxlength="500" placeholder="게시판에 있는 내용을 물어보세요">
+                <button type="submit" id="ask-btn">질문</button>
+            </form>
+
+            <!-- 답변과 출처가 들어갈 자리 -->
+            <div id="answer" class="ask-answer"></div>
+            <ul id="sources"></ul>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

@@ -24,14 +24,15 @@ def split_chunks(text):
     return chunks
 
 
-for post in posts.find():
-    doc = post_to_document(post)
-    chunks = split_chunks(doc)
-    print(f"=== {post['title']} (글자 {len(doc)}개, chunk {len(chunks)}개) ===")
-    for i, chunk in enumerate(chunks):
-        print(f"[chunk {i}] {chunk}")
-        print("-" * 20)
+if __name__ == "__main__":   # 직접 실행할 때만 출력 (rag.py가 함수를 가져갈 때는 안 돌게)
+    for post in posts.find():
+        doc = post_to_document(post)
+        chunks = split_chunks(doc)
+        print(f"=== {post['title']} (글자 {len(doc)}개, chunk {len(chunks)}개) ===")
+        for i, chunk in enumerate(chunks):
+            print(f"[chunk {i}] {chunk}")
+            print("-" * 20)
 
-test = "가나다라마바사아자차" * 50          # 500글자짜리 가짜 글
-for i, c in enumerate(split_chunks(test)):
-    print(i, len(c), c[:15])
+    test = "가나다라마바사아자차" * 50          # 500글자짜리 가짜 글
+    for i, c in enumerate(split_chunks(test)):
+        print(i, len(c), c[:15])

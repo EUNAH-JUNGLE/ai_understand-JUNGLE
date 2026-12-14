@@ -316,3 +316,10 @@ a {
     border-radius: 5px;
 }
 
+
+/* Day 3 - AI 도우미 */
+.ask-answer {
+    margin-top: 20px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+}
