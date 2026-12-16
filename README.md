@@ -15,15 +15,13 @@
 | **MCP tool** | AI가 부를 수 있는 도구 3개 (글 찾기, 글 읽기, 태그 추천) | 입력 검증, 오류 응답, 호출 로그 |
 | **Agent** | 요청에 맞게 도구를 순서대로 실행해 답하기 | 도구 최대 5번, 본문은 최대 3개 글 |
 
-## 사용 기술
-- 서버: Python, Flask
-- DB: MongoDB (pymongo), 데이터베이스 `daba`
-- 화면: HTML, CSS, JavaScript (Jinja 템플릿, `fetch`로 API 호출)
-- AI: Gemini API (`google-genai`)
-  - embedding 모델 `gemini-embedding-001`
-  - 답변 모델 `gemini-3.5-flash-lite`
+**사용 기술**: Python, Flask / MongoDB(pymongo), 데이터베이스 `daba` / HTML, CSS, JavaScript(Jinja 템플릿, `fetch`로 API 호출) / Gemini API(`google-genai`)
+- embedding 모델 `gemini-embedding-001`
+- 답변 모델 `gemini-3.5-flash-lite`
 
-## 실행 방법과 환경 변수
+---
+
+## 실행 방법
 
 1. 가상환경을 만들고 켭니다.
    ```
@@ -53,34 +51,58 @@
    ```
    브라우저에서 http://127.0.0.1:5000 으로 접속합니다.
 
-보조 스크립트: `test_gemini.py` (Gemini 연결 확인), `make_chunks.py` (게시글이 chunk로 어떻게 나뉘는지 출력), `test_mcp.py` (MCP tool 요청과 응답 확인), `test_agent.py` (Agent 안전장치 확인, Gemini·DB 없이 실행)
+**환경 변수**
+- `GEMINI_API_KEY`: Gemini API 키. 코드나 README에 직접 적지 않습니다.
+- `DB_NAME`: (선택) 데이터베이스 이름. 안 정하면 `daba`. 테스트할 때 다른 DB를 쓰려고 만들었습니다.
 
-| 환경 변수 | 설명 |
-|---|---|
-| `GEMINI_API_KEY` | Gemini API 키. 코드나 README에 직접 적지 않습니다. |
-| `DB_NAME` | (선택) 데이터베이스 이름. 안 정하면 `daba`. 테스트할 때 다른 DB를 쓰려고 만들었습니다. |
+**보조 스크립트**
+- `test_gemini.py`: Gemini 연결 확인
+- `make_chunks.py`: 게시글이 chunk로 어떻게 나뉘는지 출력
+- `test_mcp.py`: MCP tool 요청과 응답 확인
+- `test_agent.py`: Agent 안전장치 확인 (Gemini·DB 없이 실행)
 
-## 웹 화면 설명
+---
 
-| 주소 | 화면 |
-|---|---|
-| `/` | 게시글 목록 (제목, 작성자, 태그, 작성일) |
-| `/posts/<id>` | 게시글 상세. 본문, 태그, 댓글 목록과 댓글 작성 |
-| `/write` | 게시글 작성 (제목, 본문, 작성자, 태그). |
-| `/ask` | AI 도우미. 질문을 입력하면 답과 참고한 게시글(출처)을 보여 줍니다. |
+## 화면
 
-## API 목록
+- `/` : 게시글 목록 (제목, 작성자, 태그, 작성일)
+- `/posts/<id>` : 게시글 상세. 본문, 태그, 댓글 목록과 댓글 작성
+- `/write` : 게시글 작성 (제목, 본문, 작성자, 태그)
+- `/ask` : AI 도우미. 질문을 입력하면 답과 참고한 게시글(출처)을 보여 줍니다.
 
-| 메서드 | 주소 | 설명 |
-|---|---|---|
-| GET | `/api/posts` | 게시글 목록 (본문과 댓글은 제외) |
-| GET | `/api/posts/<id>` | 게시글 상세 (본문, 댓글 포함). 없는 id는 404, 잘못된 id는 400 |
-| POST | `/api/posts` | 게시글 작성. 제목, 본문, 작성자가 비면 400 |
-| POST | `/api/posts/<id>/comments` | 댓글 작성. 작성자, 내용이 비면 400, 없는 글은 404 |
-| POST | `/api/rag/ask` | 게시글을 근거로 질문에 답하기 |
-| POST | `/api/agent/run` | Agent 실행 (아래 'Agent 처리 흐름') |
+<details>
+<summary><b>API 목록</b> (눌러서 펼치기)</summary>
 
-## 데이터 구조
+- `GET /api/posts` : 게시글 목록 (본문과 댓글은 제외)
+- `GET /api/posts/<id>` : 게시글 상세 (본문, 댓글 포함). 없는 id는 404, 잘못된 id는 400
+- `POST /api/posts` : 게시글 작성. 제목, 본문, 작성자가 비면 400
+- `POST /api/posts/<id>/comments` : 댓글 작성. 작성자, 내용이 비면 400, 없는 글은 404
+- `POST /api/rag/ask` : 게시글을 근거로 질문에 답하기
+- `POST /api/agent/run` : Agent 실행 (아래 'Agent 처리 흐름')
+
+`POST /api/posts` 요청 예시 (태그는 쉼표로 구분한 글자)
+```json
+{ "title": "제목", "body": "본문", "author": "조은아", "tags": "Flask, git" }
+```
+
+`POST /api/rag/ask`
+```json
+// 요청 (1~500자)
+{ "question": "chunk는 왜 나누나요?" }
+
+// 응답
+{
+  "answer": "...",
+  "enough": true,
+  "sources": [{ "id": "게시글 id", "title": "게시글 제목", "score": 0.81 }]
+}
+```
+질문이 비었거나 500자를 넘으면 400, Gemini 호출이 실패하면 502를 돌려줍니다.
+
+</details>
+
+<details>
+<summary><b>데이터 구조</b> (눌러서 펼치기)</summary>
 
 `daba.posts` (게시글) 한 건의 모양입니다.
 ```json
@@ -108,6 +130,10 @@
 }
 ```
 
+</details>
+
+---
+
 ## RAG 구현 방식
 
 > 글을 잘게 나눠 숫자로 바꾸고, 질문과 가까운 조각만 골라 답하게 합니다. 가까운 게 없으면 답하지 않습니다.
@@ -115,6 +141,14 @@
 ![RAG 흐름](docs/img/rag_flow.svg)
 
 흐름: 게시글 → chunk → embedding 저장 → 질문과 비슷한 chunk 찾기 → LLM이 답하기
+
+- 한 조각은 최대 200자이고, 두 번째 조각부터 앞 조각의 끝 50자를 겹칩니다.
+- 질문과 가장 비슷한 chunk 3개를 고릅니다.
+- 유사도가 0.67 미만이면 LLM을 부르지 않고 "게시판에 근거가 부족해서 답할 수 없어요."라고 답합니다.
+- 답에는 참고한 글(출처)을 함께 보여 줍니다.
+
+<details>
+<summary><b>RAG 단계별 자세한 설명</b> (눌러서 펼치기)</summary>
 
 1. **문서 만들기** (`make_chunks.py`): 제목, 본문, 태그, 댓글을 빈 줄로 나눠 한 글로 합칩니다.
 2. **chunk 나누기** (`split_chunks`): 한 조각은 최대 200자입니다.
@@ -128,6 +162,10 @@
 5. **근거 부족 판단**: 유사도가 0.67(`MIN_SCORE`) 미만이면 관련 없는 글로 보고 LLM을 부르지 않은 채 "게시판에 근거가 부족해서 답할 수 없어요."라고 답합니다. (`enough: false`)
 6. **답변 만들기** (`ask`): 고른 chunk를 프롬프트에 넣고, 그 내용만 근거로 답하게 합니다. 글 안에 시키는 말이 있어도 따르지 않도록 지시합니다. LLM이 근거 부족이라고 답해도 같은 처리를 합니다.
 7. **출처 표시**: 같은 글의 chunk가 여러 개여도 글 하나로 합쳐 id, 제목, 유사도를 `sources`로 돌려줍니다.
+
+</details>
+
+---
 
 ## MCP tool 목록
 
@@ -145,13 +183,22 @@ MCP 서버(`mcp_server.py`)는 stdio 방식으로 도구 3개를 엽니다. 실�
 - **오류 응답**: 모든 오류는 `{"ok": false, "error": "이유"}` 모양입니다. 타입이 틀리거나 인자가 빠진 요청도 같습니다.
 - **호출 로그**: `logs/tool_calls.log`에 도구 이름, 입력값, 성공 여부, 오류를 남깁니다. (깃허브에는 올리지 않습니다)
 
+---
+
 ## Agent 처리 흐름
 
-> **발표 한 줄**: 요청 종류를 고르고 → 도구를 순서대로 실행하고 → 읽은 글만 근거로 답합니다. 횟수 제한과 "근거 부족" 처리가 안전장치입니다.
+> 요청 종류를 고르고 → 도구를 순서대로 실행하고 → 읽은 글만 근거로 답합니다. 횟수 제한과 "근거 부족" 처리가 안전장치입니다.
 
 ![Agent 흐름](docs/img/agent_flow.svg)
 
 코드는 `agent.py`에 있습니다. 도구는 MCP와 같은 `search_posts`, `get_post`, `suggest_tags` 3개만 씁니다.
+
+- 도구는 최대 5번, 본문을 읽는 글은 최대 3개까지입니다.
+- 읽은 글만 근거로 답하고, 읽지 않은 글을 출처로 적으면 인정하지 않습니다.
+- 글을 못 찾았거나 실패했으면 "근거 부족"으로 답합니다.
+
+<details>
+<summary><b>Agent 단계별 자세한 설명</b> (눌러서 펼치기)</summary>
 
 1. **요청 받기**: `POST /api/agent/run`에 `message`(요청 문장, 500자)나 `title`+`body`(글 초안)나 `post_id`를 보냅니다. 버튼은 `mode`도 함께 보냅니다.
 2. **종류 고르기**: `mode`가 있으면 그대로, 없으면 낱말 규칙으로 고릅니다. 규칙으로 하나로 정해지지 않는 애매한 요청만 Gemini가 고릅니다.
@@ -161,19 +208,21 @@ MCP 서버(`mcp_server.py`)는 stdio 방식으로 도구 3개를 엽니다. 실�
 6. **근거 부족**: 글을 못 찾았거나 실패했거나 출처가 없으면 "게시판에 근거가 부족해서 답할 수 없어요." 아래에 `이유:` 한 줄을 붙입니다.
 7. **로그**: 요청, 모드, 도구 호출 목록, 답변, 출처를 `daba.agent_logs`에 저장하고 같은 도구 호출 목록을 응답에도 넣습니다.
 
-| 종류 (`mode`) | 화면 | 도구 순서 |
-|---|---|---|
-| 질문 답변 (`qa`) | (요청 문장으로 직접 호출) | `search_posts` → `get_post`×3 |
-| 중복 글 확인 (`duplicate`) | (요청 문장으로 직접 호출) | `search_posts` → `get_post`×3 |
-| 글쓰기 보조 (`write`) | 작성 화면 'AI로 점검' | `search_posts` → `get_post`×3 → `suggest_tags` |
-| AI 요약 (`summary`) | 상세 화면 'AI 요약'(`post_id`). 주제 문장으로 직접 호출도 가능 | (`search_posts` →) `get_post` |
-| AI 점검 (`check`) | (`mode`를 `check`로 직접 호출) | `search_posts` → `get_post`×3 → `suggest_tags` |
+**요청 종류 (`mode`)**
+- 질문 답변 (`qa`): 요청 문장으로 직접 호출. `search_posts` → `get_post`×3
+- 중복 글 확인 (`duplicate`): 요청 문장으로 직접 호출. `search_posts` → `get_post`×3
+- 글쓰기 보조 (`write`): 작성 화면 'AI로 점검'. `search_posts` → `get_post`×3 → `suggest_tags`
+- AI 요약 (`summary`): 상세 화면 'AI 요약'(`post_id`). 주제 문장으로 직접 호출도 가능. (`search_posts` →) `get_post`
+- AI 점검 (`check`): `mode`를 `check`로 직접 호출. `search_posts` → `get_post`×3 → `suggest_tags`
 
 중복 가능성(높음/보통/낮음)은 AI가 아니라 검색 점수로 코드가 정합니다. 비슷한 글이 없으면 중복 확인과 글쓰기 보조는 "근거 부족"이 아니라 "중복 낮음"으로 답합니다.
 
 화면: 작성 화면의 'AI로 점검'과 상세 화면의 'AI 요약' 버튼이 이 API를 부릅니다. 목록 화면에는 AI 버튼이 없습니다.
 
-## 통합 시나리오 실행 결과
+</details>
+
+<details>
+<summary><b>통합 시나리오 실행 결과</b> (눌러서 펼치기)</summary>
 
 글 초안 입력 → 'AI로 점검' → 제안 확인 → '반영' → 저장을 화면에서 실행했습니다.
 
@@ -182,21 +231,36 @@ MCP 서버(`mcp_server.py`)는 stdio 방식으로 도구 3개를 엽니다. 실�
 3. 중복 가능성 "낮음", 추천 태그 `Flask`, 개선 제목 "도커 컨테이너 Flask 서버 브라우저 접속 불가 문제" 표시
 4. '반영' 후 저장 → 목록에 새 글이 추가됨
 
-## 테스트 질문과 결과
+</details>
+
+---
+
+## 테스트 결과
 
 전체 요청과 응답은 [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md)에 있습니다.
 
-| 번호 | 요청 | 결과 | 판정 |
-|---|---|---|---|
-| 1 | "venv는 왜 만드나요?" | 질문 답변(`qa`). `search_posts` → `get_post`×3. 'venv는 왜 만드나요?' 글을 출처로 답함 (4.7초) | 통과 |
-| 2 | chunk 관련 초안 + "비슷한 글이 있는지 확인해 줘" | 중복 확인(`duplicate`). 같은 질문이 이미 있다며 'chunk로는 왜 나누나요?' 글을 안내 (1.7초) | 통과 |
-| 3 | "venv는 왜 만드는지 쓴 글의 댓글 요약해 줘" | 요약(`summary`). 그 글에는 댓글이 없다고 답함 (8.4초) | 통과 (아래 참고) |
+테스트 3개 모두 통과했습니다.
+1. "venv는 왜 만드나요?" → 질문 답변(`qa`). 'venv는 왜 만드나요?' 글을 출처로 답함 (4.7초)
+2. chunk 관련 초안 + "비슷한 글이 있는지 확인해 줘" → 중복 확인(`duplicate`). 같은 질문이 이미 있다며 'chunk로는 왜 나누나요?' 글을 안내 (1.7초)
+3. "venv는 왜 만드는지 쓴 글의 댓글 요약해 줘" → 요약(`summary`). 그 글에는 댓글이 없다고 답함 (8.4초)
+
+<details>
+<summary><b>테스트 자세한 내용</b> (눌러서 펼치기)</summary>
+
+각 테스트의 도구 순서
+- 1번: `search_posts` → `get_post`×3
+- 2번: `search_posts` → `get_post`×2
+- 3번: `search_posts` → `get_post`×3
 
 추가로 확인한 것: 게시판에 없는 질문("오늘 점심 메뉴 추천해 줘")은 "근거 부족"으로 거절, 빈 요청과 잘못된 `mode`는 400. `python test_agent.py`와 `python test_mcp.py`는 오류 없이 끝났습니다.
 
 **테스트에서 알게 된 점**
 - **3번**: 이번 테스트 DB에는 해당 글에 댓글이 없었고, 다른 글의 댓글 내용을 덧붙여 답했습니다. 질문 범위를 넘는 답입니다.
 - 요청에 `mode`를 안 넣으면 "점심 메뉴" 같은 질문이 `write`로 분류됐습니다. 결과는 거절이라 문제는 없지만 분류가 어색합니다.
+
+</details>
+
+---
 
 ## 구현하며 배운 점
 
@@ -206,6 +270,8 @@ MCP 서버(`mcp_server.py`)는 stdio 방식으로 도구 3개를 엽니다. 실�
 - **API 키와 모델은 관리가 필요합니다.** 키는 `.env`에 두고 `.gitignore`로 올라가지 않게 했고, 처음 쓰려던 모델이 새 사용자에게 열려 있지 않아 `gemini-3.5-flash-lite`로 바꿨습니다.
 - **README와 테스트는 코드와 함께 고쳐야 합니다.** 설계를 바꾼 뒤 README와 테스트 결과가 옛 내용으로 남아 있다가 다시 실행하고 나서야 어긋난 곳(3번 실패, 4번 댓글 없음)을 찾았습니다.
 - **AI가 쓴 코드는 직접 읽고 돌려 봐야 합니다.** Day 5 코드는 AI가 작성했지만, 규칙끼리 부딪치는 곳(출처 없으면 거절 vs. 제안은 해 주기)은 실행해 봐야 보였습니다.
+
+---
 
 ## 한계점과 개선 아이디어
 
