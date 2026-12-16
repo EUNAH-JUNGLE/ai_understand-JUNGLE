@@ -323,3 +323,34 @@ a {
     line-height: 1.8;
     white-space: pre-wrap;
 }
+
+
+/* Day 5 - AI 점검 결과 */
+.ai-result {
+    margin: 10px;
+    padding: 15px 20px;
+    border: 1px solid #00bd87;
+    border-radius: 5px;
+    line-height: 1.7;
+}
+
+.ai-result h3 {
+    margin: 18px 0 6px;
+    font-size: 16px;
+}
+
+.ai-result pre {
+    white-space: pre-wrap;
+    font-family: inherit;
+    background-color: #f6f6f6;
+    padding: 10px;
+}
+
+.ai-result button {
+    margin-left: 8px;
+    padding: 3px 10px;
+    border: 1px solid #00bd87;
+    border-radius: 5px;
+    background-color: white;
+    cursor: pointer;
+}

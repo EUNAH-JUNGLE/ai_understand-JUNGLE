@@ -79,3 +79,32 @@ document.getElementById("comment-submit").addEventListener("click", () => {
 });
 
 loadPost();
+
+// Day 5 - AI 요약 버튼: Agent에게 이 글의 댓글 요약을 시킨다
+const summaryButton = document.getElementById("ai-summary-btn");
+
+summaryButton.addEventListener("click", async () => {
+    const box = document.getElementById("ai-summary");
+    summaryButton.disabled = true;                 // 답이 올 때까지 두 번 누르지 못하게
+    box.textContent = "댓글을 요약하는 중이에요...";
+
+    try {
+        // mode "summary" + post_id: 이 글(postId)만 읽고 댓글까지 요약해 달라는 뜻
+        const response = await fetch("/api/agent/run", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ mode: "summary", post_id: postId })
+        });
+        const result = await response.json();
+
+        // tool_calls는 Agent가 부른 도구 목록이라, 이름만 뽑아서 보여준다
+        box.textContent = result.error
+            ? result.error
+            : `${result.answer}\n\n사용한 도구: ${result.tool_calls.map(call => call.tool).join(", ")}`;
+    } catch (error) {
+        box.textContent = "서버에 연결하지 못했어요.";
+        console.error(error);
+    } finally {
+        summaryButton.disabled = false;
+    }
+});

@@ -4,6 +4,7 @@
 from flask import Flask,jsonify,request,render_template
 from db import posts
 from rag import ask
+from agent import MODES, run_agent
 from bson.objectid import ObjectId
 from datetime import datetime
 
@@ -142,6 +143,31 @@ def post_api_rag_ask():
         app.logger.exception("RAG 실패")   # 자세한 이유는 서버 터미널에만 남기기
         return jsonify({"error": "AI 답변을 만들지 못했어요. 잠시 후 다시 시도해 주세요."}), 502
 
+# Day 5 - POST /api/agent/run  (Agent 실행)
+#   받는 것: message(주제나 요청 문장), mode(선택), title/body(글 초안), post_id(댓글을 요약할 글)
+#   돌려주는 것: 종류, 답변, enough(근거가 충분했는지), sources(읽고 인용한 글), data(중복 가능성·태그 등), tool_calls(사용한 도구)
+@app.route("/api/agent/run", methods=["POST"])
+def post_api_agent_run():
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "JSON 형식으로 보내 주세요."}), 400
+
+    # 아는 칸만 꺼내서 글자로 바꾸기
+    req = {key: str(data[key]).strip() for key in ("message", "mode", "title", "body", "post_id") if data.get(key)}
+
+    if not (req.get("message") or req.get("post_id") or (req.get("title") and req.get("body"))):
+        return jsonify({"error": "message, post_id, 또는 title과 body가 필요해요."}), 400
+    if len(req.get("message", "")) > 500 or len(req.get("title", "")) > 200 or len(req.get("body", "")) > 5000:
+        return jsonify({"error": "message는 500자, title은 200자, body는 5000자까지예요."}), 400
+    if "mode" in req and req["mode"] not in MODES:
+        return jsonify({"error": "mode는 " + ", ".join(MODES) + " 중 하나여야 해요."}), 400
+
+    try:
+        return jsonify(run_agent(req))
+    except Exception:
+        app.logger.exception("Agent 실패")
+        return jsonify({"error": "Agent를 실행하지 못했어요. 잠시 후 다시 시도해 주세요."}), 502
+
 # TODO 8. 서버 실행하기
 if __name__ == "__main__" :
-    app.run()
+    app.run()
