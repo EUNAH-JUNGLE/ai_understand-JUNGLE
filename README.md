@@ -52,26 +52,31 @@
    브라우저에서 http://127.0.0.1:5000 으로 접속합니다.
 
 **환경 변수**
-- `GEMINI_API_KEY`: Gemini API 키. 코드나 README에 직접 적지 않습니다.
-- `DB_NAME`: (선택) 데이터베이스 이름. 안 정하면 `daba`. 테스트할 때 다른 DB를 쓰려고 만들었습니다.
+| 변수명 | 하는 일 |
+|---|---|
+|`GEMINI_API_KEY`|Gemini API 키. 코드나 README에 직접 적지 않습니다.
+|`DB_NAME`|데이터베이스 이름. 안 정하면 `daba`. 테스트할 때 다른 DB를 쓰려고 만들었습니다.
 
 **보조 스크립트**
-- `test_gemini.py`: Gemini 연결 확인
-- `make_chunks.py`: 게시글이 chunk로 어떻게 나뉘는지 출력
-- `test_mcp.py`: MCP tool 요청과 응답 확인
-- `test_agent.py`: Agent 안전장치 확인 (Gemini·DB 없이 실행)
+| 스크립트 명 | 하는 일 |
+|---|---|
+|`test_gemini.py`|Gemini 연결 확인
+|`make_chunks.py`|게시글이 chunk로 어떻게 나뉘는지 출력
+| `test_mcp.py`|MCP tool 요청과 응답 확인
+|`test_agent.py`|Agent 안전장치 확인 (Gemini·DB 없이 실행)
 
 ---
 
 ## 화면
-
-- `/` : 게시글 목록 (제목, 작성자, 태그, 작성일)
-- `/posts/<id>` : 게시글 상세. 본문, 태그, 댓글 목록과 댓글 작성
-- `/write` : 게시글 작성 (제목, 본문, 작성자, 태그)
-- `/ask` : AI 도우미. 질문을 입력하면 답과 참고한 게시글(출처)을 보여 줍니다.
+| 화면구조 | 하는 일 |
+|---|---|
+| `/` | 게시글 목록 (제목, 작성자, 태그, 작성일)
+| `/posts/<id>`| 게시글 상세. 본문, 태그, 댓글 목록과 댓글 작성
+| `/write` | 게시글 작성 (제목, 본문, 작성자, 태그)
+| `/ask` | AI 도우미. 질문을 입력하면 답과 참고한 게시글(출처)을 보여 줍니다.
 
 <details>
-<summary><b>API 목록</b> (눌러서 펼치기)</summary>
+<summary><b>API 목록</b></summary>
 
 - `GET /api/posts` : 게시글 목록 (본문과 댓글은 제외)
 - `GET /api/posts/<id>` : 게시글 상세 (본문, 댓글 포함). 없는 id는 404, 잘못된 id는 400
@@ -79,30 +84,10 @@
 - `POST /api/posts/<id>/comments` : 댓글 작성. 작성자, 내용이 비면 400, 없는 글은 404
 - `POST /api/rag/ask` : 게시글을 근거로 질문에 답하기
 - `POST /api/agent/run` : Agent 실행 (아래 'Agent 처리 흐름')
-
-`POST /api/posts` 요청 예시 (태그는 쉼표로 구분한 글자)
-```json
-{ "title": "제목", "body": "본문", "author": "조은아", "tags": "Flask, git" }
-```
-
-`POST /api/rag/ask`
-```json
-// 요청 (1~500자)
-{ "question": "chunk는 왜 나누나요?" }
-
-// 응답
-{
-  "answer": "...",
-  "enough": true,
-  "sources": [{ "id": "게시글 id", "title": "게시글 제목", "score": 0.81 }]
-}
-```
-질문이 비었거나 500자를 넘으면 400, Gemini 호출이 실패하면 502를 돌려줍니다.
-
 </details>
 
 <details>
-<summary><b>데이터 구조</b> (눌러서 펼치기)</summary>
+<summary><b>데이터 구조</b> </summary>
 
 `daba.posts` (게시글) 한 건의 모양입니다.
 ```json
@@ -148,7 +133,7 @@
 - 답에는 참고한 글(출처)을 함께 보여 줍니다.
 
 <details>
-<summary><b>RAG 단계별 자세한 설명</b> (눌러서 펼치기)</summary>
+<summary><b>RAG 단계별 자세한 설명</b></summary>
 
 1. **문서 만들기** (`make_chunks.py`): 제목, 본문, 태그, 댓글을 빈 줄로 나눠 한 글로 합칩니다.
 2. **chunk 나누기** (`split_chunks`): 한 조각은 최대 200자입니다.
@@ -198,7 +183,7 @@ MCP 서버(`mcp_server.py`)는 stdio 방식으로 도구 3개를 엽니다. 실�
 - 글을 못 찾았거나 실패했으면 "근거 부족"으로 답합니다.
 
 <details>
-<summary><b>Agent 단계별 자세한 설명</b> (눌러서 펼치기)</summary>
+<summary><b>Agent 단계별 자세한 설명</b></summary>
 
 1. **요청 받기**: `POST /api/agent/run`에 `message`(요청 문장, 500자)나 `title`+`body`(글 초안)나 `post_id`를 보냅니다. 버튼은 `mode`도 함께 보냅니다.
 2. **종류 고르기**: `mode`가 있으면 그대로, 없으면 낱말 규칙으로 고릅니다. 규칙으로 하나로 정해지지 않는 애매한 요청만 Gemini가 고릅니다.
@@ -221,18 +206,6 @@ MCP 서버(`mcp_server.py`)는 stdio 방식으로 도구 3개를 엽니다. 실�
 
 </details>
 
-<details>
-<summary><b>통합 시나리오 실행 결과</b> (눌러서 펼치기)</summary>
-
-글 초안 입력 → 'AI로 점검' → 제안 확인 → '반영' → 저장을 화면에서 실행했습니다.
-
-1. 제목 "도커 질문", 본문에 컨테이너의 Flask 접속 문제를 입력
-2. 'AI로 점검': `search_posts` → `get_post` → `suggest_tags` 실행 (개선 제목은 Gemini가 마지막 답변에서 제안)
-3. 중복 가능성 "낮음", 추천 태그 `Flask`, 개선 제목 "도커 컨테이너 Flask 서버 브라우저 접속 불가 문제" 표시
-4. '반영' 후 저장 → 목록에 새 글이 추가됨
-
-</details>
-
 ---
 
 ## 테스트 결과
@@ -244,21 +217,9 @@ MCP 서버(`mcp_server.py`)는 stdio 방식으로 도구 3개를 엽니다. 실�
 2. chunk 관련 초안 + "비슷한 글이 있는지 확인해 줘" → 중복 확인(`duplicate`). 같은 질문이 이미 있다며 'chunk로는 왜 나누나요?' 글을 안내 (1.7초)
 3. "venv는 왜 만드는지 쓴 글의 댓글 요약해 줘" → 요약(`summary`). 그 글에는 댓글이 없다고 답함 (8.4초)
 
-<details>
-<summary><b>테스트 자세한 내용</b> (눌러서 펼치기)</summary>
-
-각 테스트의 도구 순서
-- 1번: `search_posts` → `get_post`×3
-- 2번: `search_posts` → `get_post`×2
-- 3번: `search_posts` → `get_post`×3
-
-추가로 확인한 것: 게시판에 없는 질문("오늘 점심 메뉴 추천해 줘")은 "근거 부족"으로 거절, 빈 요청과 잘못된 `mode`는 400. `python test_agent.py`와 `python test_mcp.py`는 오류 없이 끝났습니다.
-
 **테스트에서 알게 된 점**
 - **3번**: 이번 테스트 DB에는 해당 글에 댓글이 없었고, 다른 글의 댓글 내용을 덧붙여 답했습니다. 질문 범위를 넘는 답입니다.
 - 요청에 `mode`를 안 넣으면 "점심 메뉴" 같은 질문이 `write`로 분류됐습니다. 결과는 거절이라 문제는 없지만 분류가 어색합니다.
-
-</details>
 
 ---
 
