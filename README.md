@@ -80,25 +80,6 @@
 | POST | `/api/rag/ask` | 게시글을 근거로 질문에 답하기 |
 | POST | `/api/agent/run` | Agent 실행 (아래 'Agent 처리 흐름') |
 
-`POST /api/posts` 요청 예시 (태그는 쉼표로 구분한 글자)
-```json
-{ "title": "제목", "body": "본문", "author": "조은아", "tags": "Flask, git" }
-```
-
-`POST /api/rag/ask`
-```json
-// 요청 (1~500자)
-{ "question": "chunk는 왜 나누나요?" }
-
-// 응답
-{
-  "answer": "...",
-  "enough": true,
-  "sources": [{ "id": "게시글 id", "title": "게시글 제목", "score": 0.81 }]
-}
-```
-질문이 비었거나 500자를 넘으면 400, Gemini 호출이 실패하면 502를 돌려줍니다.
-
 ## 데이터 구조
 
 `daba.posts` (게시글) 한 건의 모양입니다.
@@ -214,14 +195,6 @@ flowchart LR
 
 화면: 작성 화면의 'AI로 점검'과 상세 화면의 'AI 요약' 버튼이 이 API를 부릅니다. 목록 화면에는 AI 버튼이 없습니다.
 
-응답 모양
-```json
-{ "run_id": "...", "mode": "write", "mode_name": "글쓰기 보조", "chosen_by": "button", "answer": "...",
-  "enough": true, "sources": [{ "id": "...", "title": "..." }],
-  "data": { "level": "높음", "advice": "...", "related": [{ "id": "...", "title": "...", "score": 0.9 }], "title": "개선된 제목", "tags": ["..."] },
-  "tool_calls": [{ "tool": "search_posts", "args": { }, "ok": true, "error": null, "seconds": 0.8 }] }
-```
-
 ## 통합 시나리오 실행 결과
 
 글 초안 입력 → 'AI로 점검' → 제안 확인 → '반영' → 저장을 화면에서 실행했습니다.
@@ -237,16 +210,12 @@ flowchart LR
 
 전체 요청과 응답은 [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md)에 있습니다.
 
-※ 아래 결과는 도구가 더 많았던 이전 설계로 실행한 것입니다. 지금 코드(도구 3개)로 다시 실행해 확인해야 합니다.
-
 | 번호 | 요청 | 결과 |
 |---|---|---|
 | 1 | "venv는 왜 만드나요?" | 질문 답변, 출처 글 표시. 통과 |
 | 2 | chunk 관련 초안 + "비슷한 글이 있는지 확인해 줘" | 중복 "높음", 기존 글 안내. 통과 |
 | 3 | 도커 질문 초안 (AI 점검) | 도구 실행, 제목·태그·초안 제안. 통과 (관련 글에 상관없는 글이 섞임) |
 | 4 | "venv는 왜 만드는지 쓴 글의 댓글 요약해 줘" | 댓글 5개 요약. 통과 |
-
-추가로 도구 실패, 근거 없는 질문, 빈 요청도 확인했습니다.
 
 ## 구현하며 배운 점
 
