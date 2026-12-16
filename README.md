@@ -29,8 +29,8 @@
 1. 가상환경을 만들고 켭니다: `python -m venv venv` 다음 `venv\Scripts\activate`
 2. 라이브러리를 설치합니다: `pip install -r requirements.txt`
 3. MongoDB를 켭니다. (`localhost:27017`)
-4. `.env.example`을 복사해 `.env`를 만들고 키를 채웁니다: `GEMINI_API_KEY=여기에_본인_키` (`.env`는 `.gitignore`에 들어 있어서 깃허브에 올라가지 않습니다.)
-5. 연습용 글 30개를 넣습니다: `python seed.py` (**실행하면 기존 글을 지우고 다시 넣습니다.**)
+4. `.env.example`을 복사해 `.env`를 만들고 키를 채웁니다: `GEMINI_API_KEY=여기에_본인_키`
+5. 연습용 글 30개를 넣습니다: `python seed.py`
 6. 서버를 켭니다: `python app.py` 다음 브라우저에서 http://127.0.0.1:5000 으로 접속합니다.
 
 **환경 변수**
@@ -146,12 +146,11 @@ MCP 서버(`mcp_server.py`)는 stdio 방식으로 도구 3개를 엽니다. 실�
 |---|---|---|
 | `search_posts` | `query` (1-200자), `limit` (1-10, 기본 5) | 검색어와 뜻이 비슷한 게시글 찾기 (유사도 0.65 이상) |
 | `get_post` | `post_id` | 게시글의 본문, 태그, 댓글까지 가져오기 |
-| `suggest_tags` | `title` (1-200자), `body` (1-5000자) | Gemini가 태그를 최대 5개 추천 (저장하지 않음) |
+| `suggest_tags` | `title` (1-200자), `body` (1-5000자) | Gemini가 태그를 최대 5개 추천  |
 
 - **입력값 검증**: 위 범위를 벗어나거나 게시글 ID가 잘못되면 거절합니다.
 - **오류 응답**: 모든 오류는 `{"ok": false, "error": "이유"}` 모양입니다. 타입이 틀리거나 인자가 빠진 요청도 같습니다.
-- **호출 로그**: `logs/tool_calls.log`에 도구 이름, 입력값, 성공 여부, 오류를 남깁니다. (깃허브에는 올리지 않습니다)
-
+- **호출 로그**: `logs/tool_calls.log`에 도구 이름, 입력값, 성공 여부, 오류를 남깁니다.
 ---
 
 ## Agent 처리 흐름
