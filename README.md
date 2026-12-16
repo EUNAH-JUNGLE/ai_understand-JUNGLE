@@ -131,16 +131,7 @@
 
 > **발표 한 줄**: 글을 잘게 나눠 숫자로 바꾸고, 질문과 가까운 조각만 골라 답하게 합니다. 가까운 게 없으면 답하지 않습니다.
 
-```mermaid
-flowchart LR
-    A[게시글] --> B[chunk로 나누기]
-    B --> C[embedding 저장]
-    D[질문] --> E[비슷한 chunk 3개 찾기]
-    C --> E
-    E --> F{유사도 0.67 이상?}
-    F -- 예 --> G[Gemini가 답하기 + 출처]
-    F -- 아니오 --> H[근거 부족이라고 답하기]
-```
+![RAG 흐름](docs/img/rag_flow.svg)
 
 흐름: 게시글 → chunk → embedding 저장 → 질문과 비슷한 chunk 찾기 → LLM이 답하기
 
@@ -182,15 +173,7 @@ python test_mcp.py
 
 > **발표 한 줄**: 요청 종류를 고르고 → 도구를 순서대로 실행하고 → 읽은 글만 근거로 답합니다. 횟수 제한과 "근거 부족" 처리가 안전장치입니다.
 
-```mermaid
-flowchart LR
-    A[요청] --> B[종류 고르기]
-    B --> C[search_posts<br>관련 글 찾기]
-    C --> D[get_post<br>본문 읽기, 최대 3개]
-    D --> E[suggest_tags<br>글쓰기 보조와 점검만]
-    E --> F[읽은 글만 근거로 답하기]
-    F --> G[로그 저장]
-```
+![Agent 흐름](docs/img/agent_flow.svg)
 
 코드는 `agent.py`에 있습니다. 도구는 MCP와 같은 `search_posts`, `get_post`, `suggest_tags` 3개만 씁니다.
 
